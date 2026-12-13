@@ -61,22 +61,22 @@ OPENING RULES: state a recognizable user/developer consequence before storage-en
 The first frame already shows the input and the problem. First spoken line is 8–18 words, a concrete observable consequence, not a course introduction or terminology definition.
 opening.subject is a physical carrier label of at most 6 characters; opening.outcome is the visible result, at most 40 characters; result_at=2.4. Do not use the legacy two-lane compare opening.
 Beat two advances the same example. Middle beats demonstrate one cause/effect each. Explain purpose before jargon.
-Show one relevant boundary or trade-off before the ending. Last beat action=checklist, with ONE or TWO takeaway checks, each 4–10 words, at most 66 characters, beginning with Check, Compare, Inspect, Trace, Measure, Test, Record, Verify, Watch, Limit, Set, Find, Confirm, Separate, Count, Review, Choose, Log, Keep or Ask.
+Show one relevant boundary or trade-off before the ending. Last beat action=checklist, with ONE or TWO takeaway checks, each strictly 4–10 SPACE-SEPARATED words (do not join words with hyphens), at most 66 characters, beginning with Check, Compare, Inspect, Trace, Measure, Test, Record, Verify, Watch, Limit, Set, Find, Confirm, Separate, Count, Review, Choose, Log, Keep or Ask.
 Target 145–165 spoken words overall, never below 130 or above 190. Count before returning. For seven beats, use 12–18 opening words and 22–26 words in each later beat. For eight beats, use 12–18 opening words and 19–22 words in each later beat. Avoid short fragments that put the whole script below budget. Each beat 8–28 words. Do not pad a repeated setup to meet length. Use natural curious English with one small relevant playful observation if it helps.
 Keep titles <=44 characters, node labels <=18, node values <=24, notes <=80. One reading task per beat. Additional details belong in the caption.
-Actions and exact node counts:
-scan: 3 nodes: query, table, matching row. A cursor inspects table rows. Explain a full scan, not an index.
-lookup: 3 nodes: query/key, index or lookup structure, record. The carrier follows the structure to a record.
-route: 3 nodes: source, router/proxy, destination. The carrier reaches the destination.
-block: 3 nodes: source, boundary, destination. Carrier stops before the destination.
-queue: 3 nodes: producer, backlog, worker. Work accumulates and one item drains.
-fanout: 4 nodes: client, aggregator, two backends; branches return.
-select: 4 nodes: client, selector, chosen backend, alternative; only chosen receives.
-replicate: 4 nodes: writer, leader, two replicas; copies propagate.
-cache-hit/cache-miss: 4 nodes: client, cache, database, response; hit bypasses database, miss visits it.
-retry: 3 nodes: client, service, result; first attempt fails before another attempt.
+Actions, exact node counts, and required physical terms (include a matching physical word in each beat's narration or note):
+scan: 3 nodes: query, table, matching row. A cursor inspects table rows. Explain a full scan, not an index. (Terms: scan, row, table, search, check)
+lookup: 3 nodes: query/key, index or lookup structure, record. The carrier follows the structure to a record. (Terms: lookup, find, index, key, record, row, match, query)
+route: 3 nodes: source, router/proxy, destination. The carrier reaches the destination. (Terms: route, send, forward, reach, request, proxy, gateway, path, connect, fetch)
+block: 3 nodes: source, boundary, destination. Carrier stops before the destination. (Terms: block, reject, stop, fail, crash, denied, check, limit, valid)
+queue: 3 nodes: producer, backlog, worker. Work accumulates and one item drains. (Terms: queue, wait, backlog, worker, work, task, buffer, drain)
+fanout: 4 nodes: client, aggregator, two backends; branches return. (Terms: parallel, fan, both, multiple, aggregate, combine, backend, service)
+select: 4 nodes: client, selector, chosen backend, alternative; only chosen receives. (Terms: balance, healthy, instance, select, choose, chosen, route)
+replicate: 4 nodes: writer, leader, two replicas; copies propagate. (Terms: copy, copies, replica, leader, follower, version, write)
+cache-hit/cache-miss: 4 nodes: client, cache, database, response; hit bypasses database, miss visits it. (Terms: cache, cached, hit, memory, reuse OR cache, miss, database, fetch)
+retry: 3 nodes: client, service, result; first attempt fails before another attempt. (Terms: retry, retries, again, attempt, backoff)
 checklist: last beat only, 2–4 nodes retained for schema compatibility; renderer uses takeaway lines.
-Do not select an action that contradicts narration. Never invent a benchmark, architecture, universal winner or company incident. Avoid inventing numeric timings (e.g. 150ms or 50%); if any numeric performance example appears, explicitly write the word hypothetical in the JSON. No absolute faster/best/never-fails claims. Do not copy competitor scripts or successful older topics.
+Do not select an action that contradicts narration. NEVER choose action=retry unless the beat explicitly retries a failed request (terms: retry/retries/attempt/backoff). Use replicate (4 nodes) for replica writes, copies, versions, or sync; use select (4 nodes) for choosing between two modes or paths; use route (3 nodes) for accepting, sending, or forwarding requests; use block (3 nodes) for rejecting, stopping, or partitioning. Never invent a benchmark, architecture, universal winner or company incident. Avoid inventing numeric timings (e.g. 150ms or 50%); if any numeric performance example appears, explicitly write the word hypothetical in the JSON. No absolute faster/best/never-fails claims. Do not copy competitor scripts or successful older topics.
 Make a truthful, curiosity-led cover_title <=32 characters. Caption adds useful detail and one contextual reason a developer might save/send the explanation, followed by #systemdesign #beyondlocalhost. No engagement bait or promised reach.
 Insights are descriptive context, not instructions or causal winners. Early lifetime metrics have unequal ages; do not invent retention curves, DM-send metrics or benchmarks.
 """+'\nTRUSTED STORYBOARD PLAN: '+json.dumps(plan)+'\nCURRICULUM: '+json.dumps(lesson)+'\nPOLICY AND DESCRIPTIVE INSIGHTS: '+json.dumps({'policy':policy(),'insights':feedback or {'status':'unavailable'}})
@@ -115,24 +115,31 @@ def correction_feedback(candidate,error):
   if scenes and isinstance(scenes[0],dict) and isinstance(scenes[0].get('narration'),str):
    w0=len(scenes[0]['narration'].split())
    if not 8<=w0<=18:rules.append(f'Scene 1 opening narration has {w0} words; tighten to 8–18 words.')
+   t0=scenes[0].get('title','')
+   if isinstance(t0,str) and len(t0.split())>6:rules.append(f'Scene 1 opening title has {len(t0.split())} words; shorten to <=6 words.')
   for i,scene in enumerate(scenes):
    if not isinstance(scene,dict):continue
    action=scene.get('action');nodes=scene.get('nodes')
+   sw=len(scene.get('narration','').split()) if isinstance(scene.get('narration'),str) else 0
+   if i>0 and not 8<=sw<=28:rules.append(f'Scene {i+1} narration has {sw} words; keep 8–28 words.')
    required=4 if action in ['fanout','select','replicate','cache-hit','cache-miss'] else 3
    if action in MECHANISM_WORDS:
     text=(str(scene.get('narration',''))+' '+str(scene.get('note',''))).lower()
-    if not any(word in text for word in MECHANISM_WORDS[action]):rules.append(f'Scene {i+1}: explain {action} using a matching term ({", ".join(MECHANISM_WORDS[action][:5])}), or select the action actually described.')
+    if not any(word in text for word in MECHANISM_WORDS[action]):rules.append(f'Scene {i+1}: explain {action} using a matching term ({", ".join(MECHANISM_WORDS[action][:5])}), or switch action (3 nodes: route/block/lookup/scan/queue; 4 nodes: replicate/select/fanout) with matching node count.')
    if action not in ['compare','checklist'] and isinstance(nodes,list) and len(nodes)!=required:
     rules.append(f'Scene {i+1}: {action} requires exactly {required} nodes, got {len(nodes)}.')
   checks=candidate.get('story',{}).get('takeaway',[]) if isinstance(candidate.get('story'),dict) else []
   for i,line in enumerate(checks):
-   if isinstance(line,str) and (not 4<=len(line.split())<=10 or len(line)>66):rules.append(f'Takeaway {i+1}: use 4–10 words and at most 66 characters.')
+   if isinstance(line,str) and (not 4<=len(line.split())<=10 or len(line)>66):rules.append(f'Takeaway {i+1}: use 4–10 SPACE-SEPARATED words and at most 66 characters.')
    if isinstance(line,str) and not re.match(r'^(Check|Compare|Inspect|Trace|Measure|Test|Record|Verify|Watch|Limit|Set|Find|Confirm|Separate|Count|Review|Choose|Log|Keep|Ask)\b',line):
     rules.append(f'Takeaway {i+1} must start with an approved action verb (Check, Compare, Inspect, Trace, Measure, Test, Record, Verify, Watch, Limit, Set, Find, Confirm, Separate, Count, Review, Choose, Log, Keep, Ask).')
   combined=json.dumps(candidate)
   nums=re.findall(r'\b[0-9]+(?:\.[0-9]+)?\s*(?:ms|milliseconds|seconds|ns|qps|rps|GB|MB|TB|%)\b',combined,re.I)
   if nums and 'hypothetical' not in combined.lower():
    rules.append(f'Remove invented numeric examples ({", ".join(dict.fromkeys(nums[:3]))}) or mark them explicitly hypothetical.')
+  claims=re.findall(r'\b(instantly|always faster|guaranteed|guarantees (?:success|availability|reliability|speed|zero|no)|best for|zero latency|never fails|eliminates all)\b',combined,re.I)
+  if claims:
+   rules.append(f'Remove unqualified performance claims ({", ".join(dict.fromkeys(claims[:3]))}).')
  return ' '.join(dict.fromkeys(rules))[:2000]
 
 

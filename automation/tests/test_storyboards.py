@@ -81,6 +81,14 @@ class StoryboardTests(unittest.TestCase):
   c['story']['takeaway']=['Route reads to primary']
   feedback=correction_feedback(c,ValueError('Takeaway must state a concrete action'))
   self.assertIn('approved action verb',feedback)
+ def test_series_five_endings_avoid_hyphenated_pairs_and_prompt_guides_terms(self):
+  from automation.content import storyboard_prompt
+  for i in range(25,30):
+   plan=storyboard_plan({'id':f'lesson-{i}'})
+   self.assertNotIn('-',plan['ending'])
+  prompt=storyboard_prompt({'id':'lesson-25'},{'status':'unavailable'},storyboard_plan({'id':'lesson-25'}))
+  self.assertIn('required physical terms',prompt)
+  self.assertIn('NEVER choose action=retry',prompt)
 
 class MechanismPixelTests(unittest.TestCase):
  def frame(self,x,y):

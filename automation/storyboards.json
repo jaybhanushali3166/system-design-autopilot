@@ -261,7 +261,7 @@
         "Clarify formal availability versus informal uptime",
         "End with partition-mode and normal-path checks"
       ],
-      "ending": "One partition-behavior check and one normal-latency check",
+      "ending": "One partition behavior check and one normal latency check",
       "beat_count": 7
     },
     "lesson-26": {
@@ -278,9 +278,9 @@
         "Trace leader election when the coordinator disconnects",
         "Distinguish simple majority voting from consensus protocols",
         "Show how version tracking prevents split-brain decisions",
-        "End with quorum-overlap and membership checks"
+        "End with quorum overlap and membership checks"
       ],
-      "ending": "One quorum-math check and one consensus-leader check",
+      "ending": "One quorum math check and one consensus leader check",
       "beat_count": 7
     },
     "lesson-27": {
@@ -297,9 +297,9 @@
         "Reject the zombie write using token version checks",
         "Demonstrate why locks without fencing cannot stop side effects",
         "Keep lease renewal intervals strictly shorter than timeouts",
-        "End with lease-duration and fencing-token checks"
+        "End with lease duration and fencing token checks"
       ],
-      "ending": "One fencing-token check and one lease-renewal check",
+      "ending": "One fencing token check and one lease renewal check",
       "beat_count": 7
     },
     "lesson-28": {
@@ -316,9 +316,9 @@
         "Compare pessimistic row locks against optimistic version checks",
         "Expose phantom reads under weaker isolation levels",
         "Balance serializable correctness against transaction retry costs",
-        "End with isolation-level and conditional-write checks"
+        "End with isolation level and conditional write checks"
       ],
-      "ending": "One isolation-anomaly check and one conditional-update check",
+      "ending": "One isolation anomaly check and one conditional update check",
       "beat_count": 7
     },
     "lesson-29": {
@@ -335,9 +335,9 @@
         "Trigger compensating actions when a subsequent step aborts",
         "Clarify that compensation is business repair, not ACID rollback",
         "Track saga progress with an explicit orchestrator state machine",
-        "End with compensating-action and idempotency checks"
+        "End with compensating action and idempotency checks"
       ],
-      "ending": "One compensation-repair check and one saga-state check",
+      "ending": "One compensation repair check and one saga state check",
       "beat_count": 7
     }
   }
