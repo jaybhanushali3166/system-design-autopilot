@@ -20,23 +20,45 @@ def align_continuous(scenes,words,duration):
   for j in range(block.size):mapping[block.a+j]=observed[block.b+j][1:]
  agreement=len(mapping)/max(1,len(targets))
  if agreement<.86:raise ValueError('Continuous narration does not sufficiently match script')
- def boundary(char):
-  index=next(i for i,t in enumerate(targets) if t.start()>=char)
+ # Anchored 1-to-3 token homophone/inflection substitutions (e.g. writes/rights) retain measured Whisper times.
+ for tag,i1,i2,j1,j2 in matcher.get_opcodes():
+  if tag=='replace' and 1<=i2-i1<=3 and 1<=j2-j1<=3:
+   if i2-i1==j2-j1:
+    for k in range(i2-i1):mapping[i1+k]=observed[j1+k][1:]
+   else:mapping[i1]=(observed[j1][1],observed[j2-1][2])
+ def boundary(char,limit=len(text),group_end=None,prev_start=None,scene_start=0):
+  index=next((i for i,t in enumerate(targets) if t.start()>=char and t.start()<limit),None)
+  if index is None:raise ValueError('Cannot confidently align a scene or caption')
+  if group_end is not None:
+   for n in range(index,len(targets)):
+    if targets[n].start()>=group_end or targets[n].start()>=limit:break
+    if n in mapping:return mapping[n][0]
   for n in range(index,min(index+3,len(targets))):
+   if targets[n].start()>=limit:break
    if n in mapping:return mapping[n][0]
+  # Only a tiny trailing 1-2 word tail inside the same scene may fall back to the previous mapped word's measured end.
+  scene_tok_end=next((i for i,t in enumerate(targets) if t.start()>=limit),len(targets))
+  if prev_start is not None and scene_tok_end-index<=2:
+   for p in range(index-1,-1,-1):
+    if targets[p].start()<scene_start:break
+    if p in mapping:return max(prev_start,mapping[p][1])
   raise ValueError('Cannot confidently align a scene or caption')
- starts=[];offset=0;positions=[]
+ starts=[];offset=0;positions=[];limits=[]
  for scene in scenes:
   char=text.find(scene['narration'],offset)
   if char<0:raise ValueError('Scene text missing from continuous script')
-  starts.append(boundary(char));positions.append(char);offset=char+len(scene['narration'])
+  limit=char+len(scene['narration'])
+  starts.append(boundary(char,limit));positions.append(char);limits.append(limit);offset=limit
  starts[0]=0;ends=starts[1:]+[duration+.3]
  if any(a>=b for a,b in zip(starts,ends)):raise ValueError('Nonmonotonic scene timings')
  timeline=[];groups=[]
  for i,scene in enumerate(scenes):
   local=[]
   for group in re.finditer(r'\S+(?:\s+\S+){0,4}',scene['narration']):
-   start=boundary(positions[i]+group.start())
+   prev_s=local[-1]['start'] if local else -1
+   start=boundary(positions[i]+group.start(),limits[i],positions[i]+group.end(),prev_s,positions[i])
+   if local and start<=local[-1]['start'] and local[-1]['start']+.04<ends[i]:start=local[-1]['start']+.04
+   if local and start>=ends[i] and ends[i]-local[-1]['start']>.08:start=ends[i]-.04
    local.append({'text':group.group(),'start':round(start,4)})
   for j,group in enumerate(local):
    end=local[j+1]['start'] if j+1<len(local) else ends[i]

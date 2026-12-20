@@ -53,6 +53,19 @@ class ContinuousCaptionTests(unittest.TestCase):
  def test_bad_narration_or_nonmonotonic_times_cannot_make_captions(self):
   with self.assertRaises(ValueError):align_continuous([{'narration':'An actual script.'}],[{'word':'Different','start':0,'end':1}],3)
   with self.assertRaises(ValueError):align_continuous([{'narration':'One two.'}],[{'word':'One','start':1,'end':1.1},{'word':'two','start':.1,'end':.2}],3)
+ def test_boundary_homophone_dropped_tail_and_equal_start_words_align_monotonically(self):
+  scenes=[{'narration':'Even without failure we choose fast returns or slower durable writes.'},{'narration':'Formal availability guarantees a response.'}]
+  words=[{'word':w,'start':i*.3,'end':i*.3+.25} for i,w in enumerate('Even without failure we choose fast returns or slower durable rights'.split())]
+  words+=[{'word':'Formal','start':4.0,'end':4.3},{'word':'availability','start':4.3,'end':4.6},{'word':'guarantees','start':4.6,'end':4.9},{'word':'a','start':4.9,'end':4.9},{'word':'response','start':4.9,'end':5.3}]
+  timeline,groups,agreement=align_continuous(scenes,words,6)
+  self.assertGreaterEqual(agreement,.86);self.assertEqual(len(timeline),2)
+  self.assertTrue(all(g['duration']>0 for g in groups))
+  self.assertEqual(groups[2]['text'],'writes.')
+  self.assertEqual(groups[2]['start'],3.0)
+  # Even if the single trailing token is dropped completely, it stays inside scene 0 using the previous word's measured end.
+  dropped=[w for w in words if w['word']!='rights']
+  _,groups_dropped,_=align_continuous(scenes,dropped,6)
+  self.assertEqual(groups_dropped[2]['start'],2.95);self.assertEqual(groups_dropped[2]['duration'],1.05)
 
 class FeedbackTests(unittest.TestCase):
  @patch.dict('os.environ',{'AUTOPILOT_WORKER_URL':'https://example.workers.dev','AUTOPILOT_CALLBACK_TOKEN':'test-only'},clear=True)
