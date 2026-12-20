@@ -102,3 +102,12 @@ class MechanismPixelTests(unittest.TestCase):
   self.assertEqual(inspect_mechanism_opening(frames,motion)['3']['y'],925.5)
   for bad in [{**frames,3:self.frame(215,578)},{**frames,0:bytes(1080*1920*3)}]:
    with self.assertRaises(CreativeReviewFailed):inspect_mechanism_opening(bad,motion)
+ def test_rendered_layout_gate_rejects_text_occlusion_and_warnings(self):
+  from automation.creative_review import verify_render_layout
+  self.assertTrue(verify_render_layout({'ok':True,'browserSkipped':False,'layout':{'errorCount':0,'warningCount':0,'findings':[]}}))
+  with self.assertRaisesRegex(CreativeReviewFailed,'text_occluded'):
+   verify_render_layout({'ok':True,'browserSkipped':False,'layout':{'errorCount':0,'warningCount':0,'findings':[{'code':'text_occluded','selector':'#story-4-endpoint-2'}]}})
+  with self.assertRaises(CreativeReviewFailed):
+   verify_render_layout({'ok':True,'browserSkipped':False,'layout':{'errorCount':0,'warningCount':1,'findings':[]}})
+  html=Path(ROOT/'automation/render_story.py').read_text()
+  self.assertNotIn('data-layout-allow-overlap',html)

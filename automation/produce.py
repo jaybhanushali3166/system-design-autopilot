@@ -9,7 +9,7 @@ from .content import generate,digest,validate
 from .creative_feedback import fetch_feedback,policy
 from .story_contract import validate_story
 from .storyboards import storyboard_plan
-from .creative_review import review_rendered,CreativeReviewFailed
+from .creative_review import review_rendered,CreativeReviewFailed,verify_render_layout
 from .gemini_http import GeminiRequestError
 from .voice import synthesize
 from .gemini_voice import identity as voice_identity
@@ -125,7 +125,7 @@ def run(args):
  hash_value=digest({'content':content,'voice':audio['voice'],'voice_profile':voice_profile,'template':render_identity(),'renderer':config()['hyperframes_version']})
  hf(project,'check','--json',report=project/'check.json')
  check=json.loads((project/'check.json').read_text())
- if check.get('ok') is not True or check.get('browserSkipped'):raise ValueError('Browser validation failed or was skipped')
+ verify_render_layout(check)
  previous=json.loads((project/'result.json').read_text()) if (project/'result.json').exists() else {}
  if not args.resume or not (project/'reel.mp4').exists() or previous.get('content_hash')!=hash_value:
   hf(project,'render','--quality','delivery','--fps','30','--strict','--output','reel.mp4')

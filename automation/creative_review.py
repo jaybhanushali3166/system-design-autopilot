@@ -10,6 +10,19 @@ from .story_contract import validate_story
 
 class CreativeReviewFailed(ValueError):pass
 
+LAYOUT_FAILURE_CODES={'text_occluded','text_overlap','clipped','overflow','out_of_bounds'}
+
+def verify_render_layout(check):
+    if check.get('ok') is not True or check.get('browserSkipped'):
+        raise ValueError('Browser validation failed or was skipped')
+    layout=check.get('layout') or {}
+    if layout.get('errorCount',0) or layout.get('warningCount',0):
+        raise CreativeReviewFailed('Rendered layout check failed with overlap or clipping errors')
+    for finding in layout.get('findings',[]):
+        if finding.get('code') in LAYOUT_FAILURE_CODES:
+            raise CreativeReviewFailed(f'Rendered layout {finding["code"]}: {finding.get("selector","element")}')
+    return True
+
 MECHANISM_WORDS={
  'scan':['scan','row','table','search','check'],
  'route':['route','rout','send','forward','reach','request','service','proxy','gateway','path','connect','fetch','revalidat'],
