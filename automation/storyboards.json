@@ -305,13 +305,13 @@
     "lesson-28": {
       "format": "debug",
       "opening_action": "scan",
-      "hook": "Two booking threads scan the same seat row simultaneously and both confirm it looks available.",
-      "example": "Seat #12A reservation",
-      "recipient": "A developer handling concurrent database updates",
-      "visual": "Two clients scan Seat #12A at the same time and create a lost update race. Compare read committed, repeatable read, optimistic conditional updates, and serializable locks.",
+      "hook": "Two buyers tap Seat 12A at once, scan the same open row, and both win.",
+      "example": "Seat #12A checkout",
+      "recipient": "A developer fixing double-booking bugs",
+      "visual": "Two buyers scan Seat #12A simultaneously and double-book the last seat. Contrast check-then-write race, atomic conditional CAS, pessimistic row locks, phantom reads, and serializable retry costs.",
       "beats": [
-        "Show two concurrent threads scanning the same inventory row",
-        "Trace the race where both see available stock and overwrite",
+        "Show two concurrent buyers scanning the same seat row",
+        "Trace the race where both see OPEN and double-book",
         "Prevent the conflict using atomic conditional compare-and-set",
         "Compare pessimistic row locks against optimistic version checks",
         "Expose phantom reads under weaker isolation levels",
@@ -324,7 +324,7 @@
     "lesson-29": {
       "format": "tradeoff",
       "opening_action": "route",
-      "hook": "An order route charges the credit card successfully, but fails to reach the inventory service.",
+      "hook": "Your card gets charged for Order 902, then the inventory route crashes silently.",
       "example": "Order #902 checkout",
       "recipient": "A developer coordinating cross-service workflows",
       "visual": "Trace Order #902 checkout routing across payment, inventory, and shipment. Compare two-phase commit blocking risks against choreography/orchestration saga compensations.",

@@ -119,3 +119,15 @@ class ScriptRepairTests(unittest.TestCase):
         with patch.dict('os.environ',{'GEMINI_API_KEY':'test-only'}),patch('automation.content.post',return_value=self.response(bad)) as post:
             with self.assertRaises(ValueError):generate({'id':'lesson-08'})
             self.assertEqual(post.call_count,2)
+
+    @patch("automation.render_story.shutil.copy2")
+    def test_renderer_assigns_topic_role_icons_and_outcome_banner(self,copy_asset):
+        from automation.render_story import role_icon
+        self.assertIn('data-layout-ignore',role_icon('Buyer A','Scan Seat'))
+        self.assertNotEqual(role_icon('Database','Row Updated'),role_icon('Stale','Ver: 1'))
+        c=json.loads((ROOT/'automation/lessons/lesson-12.approved.json').read_text())
+        a={'scenes':[{**s,'index':i,'start':i*7,'duration':7} for i,s in enumerate(c['scenes'])],'duration':49,'caption_groups':[{'text':'Find row.','start':0,'duration':2}],'clips':[]}
+        with TemporaryDirectory() as d:
+            p=Path(d);build_story({'title':'Indexes','series_title':'Data','number':12},c,a,p)
+            self.assertIn('outcome-banner',(p/'compositions/story-0.html').read_text())
+            self.assertIn('Save this checklist',(p/f'compositions/story-{len(c["scenes"])-1}.html').read_text())
