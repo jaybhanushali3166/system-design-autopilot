@@ -59,7 +59,7 @@ def validate_story_v3(content):
     if not isinstance(opening['outcome'],str) or not 1<=len(opening['outcome'])<=40:raise ValueError('Opening consequence exceeds reading budget')
     if type(opening['result_at']) not in [int,float] or opening['result_at']!=2.4:raise ValueError('Opening result must land at 2.4 seconds')
     scenes=content.get('scenes',[])
-    if not 6<=len(scenes)<=8 or scenes[-1]['action']!='checklist':raise ValueError('Six to eight beats must end in a usable reference')
+    if not 5<=len(scenes)<=8 or scenes[-1]['action']!='checklist':raise ValueError('Five to eight beats must end in a usable reference')
     if scenes[0]['action'] not in ['scan','block','queue','route','lookup']:raise ValueError('Opening must show a supported concrete mechanism')
     if len(scenes[0]['title'].split())>6:raise ValueError('Opening title must fit six words')
     if not 8<=len(scenes[0]['narration'].split())<=18:raise ValueError('Opening narration must reach the consequence in 8–18 words')

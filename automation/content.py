@@ -39,7 +39,7 @@ STORY_SCHEMA['properties']['story']={'type':'object','properties':{
  'example':{'type':'string','maxLength':24},
  'opening':{'type':'object','properties':{'subject':{'type':'string','maxLength':6},'outcome':{'type':'string','maxLength':40},'result_at':{'type':'number','enum':[2.4]}},'required':['subject','outcome','result_at'],'additionalProperties':False},
  'takeaway':{'type':'array','minItems':1,'maxItems':2,'items':{'type':'string','maxLength':66}}},'required':['version','format','example','opening','takeaway'],'additionalProperties':False}
-STORY_SCHEMA['properties']['scenes'].update(minItems=7,maxItems=8)
+STORY_SCHEMA['properties']['scenes'].update(minItems=5,maxItems=8)
 STORY_SCHEMA['properties']['scenes']['items']['properties']['action']['enum']=[x for x in ACTIONS if x!='compare']
 
 # Group by physical endpoint count so invalid diagrams cannot consume the correction attempt.
@@ -57,12 +57,12 @@ def storyboard_prompt(lesson,feedback,plan):
  return """Create an English vertical system-design debugging story. Return JSON only, story.version=3.
 Follow the TRUSTED STORYBOARD PLAN below, including format and opening_action. When a hook is supplied it is the fixed first spoken line; do not rephrase it. Curriculum bounds the facts.
 Use SEVEN or EIGHT beats around ONE specific input; vary composition through real mechanism actions.
-OPENING RULES: state a recognizable user/developer consequence before storage-engine or protocol terminology. The first frame must demonstrate the same consequence as the spoken line; do not show an unrelated animation. Use at most six words for the opening title, separate from the spoken hook. Beat two must explain why the consequence matters and advance the same input, rather than repeat the hook. These are editorial requirements, not a promise of reach.
-The first frame already shows the input and the problem. First spoken line is 8–18 words, a concrete observable consequence, not a course introduction or terminology definition.
-opening.subject is a physical carrier label of at most 6 characters; opening.outcome is the visible result, at most 40 characters; result_at=2.4. Do not use the legacy two-lane compare opening.
-Beat two advances the same example. Middle beats demonstrate one cause/effect each. Explain purpose before jargon.
-Show one relevant boundary or trade-off before the ending. Last beat action=checklist, with ONE or TWO takeaway checks, each strictly 4–10 SPACE-SEPARATED words (do not join words with hyphens), at most 66 characters, beginning with Check, Compare, Inspect, Trace, Measure, Test, Record, Verify, Watch, Limit, Set, Find, Confirm, Separate, Count, Review, Choose, Log, Keep or Ask.
-Target 135–155 spoken words overall for crisp high-retention pacing, never below 130 or above 190. Count before returning. For seven beats, use 11–18 opening words and 19–24 words in each later beat. For eight beats, use 11–18 opening words and 17–21 words in each later beat. Avoid short fragments that put the whole script below budget. Each beat 8–28 words. Do not pad a repeated setup to meet length. Use punchy, direct, curious English rather than textbook prose.
+OPENING RULES: state a recognizable user/developer failure or paradox before storage-engine or protocol terminology. The first frame must immediately depict that clash; use at most five words for the opening title, separate from the spoken hook. Beat two must expose why the obvious naive fix fails and advance the same input without repeating setup.
+The first frame already shows the input and the problem. First spoken line is 8–18 words, a concrete observable failure or curiosity hook, not a lecture.
+opening.subject is a physical carrier label of at most 6 characters; opening.outcome is the visible clash result, at most 40 characters; result_at=2.4. Do not use the legacy two-lane compare opening.
+Middle beats demonstrate one visual transition each (naive trap, core mechanism, trade-off). NEVER reuse Scene 1's action in Scene 2—vary geometry across beats (e.g., pair block with select, queue, retry, or replicate). Explain purpose before jargon.
+Last beat action=checklist: ONE or TWO crisp saveable rules, each strictly 4–10 SPACE-SEPARATED words (do not join words with hyphens), at most 66 characters, beginning with Check, Compare, Inspect, Trace, Measure, Test, Record, Verify, Watch, Limit, Set, Find, Confirm, Separate, Count, Review, Choose, Log, Keep or Ask.
+For FIVE beats (target 28–38s viral pacing), target 85–115 spoken words overall (never below 75): use 11–18 opening words and 16–24 words in each later beat. For SEVEN or EIGHT beats, target 135–155 words. Each beat 8–28 words. Use punchy, urgent, visual storytelling rather than textbook prose.
 Keep titles <=44 characters, node labels <=18, node values <=24, notes <=80. One reading task per beat. Additional details belong in the caption.
 Actions, exact node counts, and required physical terms (include a matching physical word in each beat's narration or note):
 scan: 3 nodes: query, table, matching row. A cursor inspects table rows. Explain a full scan, not an index. (Terms: scan, row, table, search, check)
@@ -86,7 +86,7 @@ def validate(data):
  if not isinstance(data['caption'],str) or not 1<=len(data['caption'])<=1900: raise ValueError('Caption length invalid')
  if not isinstance(data['scenes'],list):raise ValueError('Unexpected teaching beat count')
  version=data.get('story',{}).get('version')
- if not (6<=len(data['scenes'])<=8 if version==3 else len(data['scenes'])==(8 if 'story' in data else 6)):raise ValueError('Unexpected teaching beat count')
+ if not (5<=len(data['scenes'])<=8 if version==3 else len(data['scenes'])==(8 if 'story' in data else 6)):raise ValueError('Unexpected teaching beat count')
  if 'cover_title' in data and (not isinstance(data['cover_title'],str) or not 1<=len(data['cover_title'])<=32): raise ValueError('Cover title must be 1–32 characters')
  words=0
  for scene in data['scenes']:
@@ -99,7 +99,7 @@ def validate(data):
   for n in scene['nodes']:
    if set(n)!={'label','value','tone'} or n['tone'] not in ['cyan','green','red','muted']: raise ValueError('Invalid diagram node')
    if not isinstance(n['label'],str) or not isinstance(n['value'],str) or len(n['label'])>24 or len(n['value'])>36: raise ValueError('Diagram node text exceeds budget')
- if not 130<=words<=(190 if version==3 else 230): raise ValueError(f'Narration must be 130–230 words; got {words}')
+ if not (75 if version==3 else 130)<=words<=(190 if version==3 else 230): raise ValueError(f'Narration must be 75–190 words; got {words}')
  if 'story' in data:
   validate_story(data)
   check_mechanism_language(data)
@@ -111,7 +111,9 @@ def correction_feedback(candidate,error):
  if isinstance(candidate,dict) and isinstance(candidate.get('scenes'),list):
   scenes=candidate['scenes']
   words=sum(len(s.get('narration','').split()) for s in scenes if isinstance(s,dict) and isinstance(s.get('narration',''),str))
-  rules.append(f'Total narration is {words} words; keep 145–175 words, never below 130.')
+  is_v3=isinstance(candidate.get('story'),dict) and candidate['story'].get('version')==3
+  if is_v3:rules.append(f'Total narration is {words} words; keep 85–115 words for 5 beats (never below 75).')
+  else:rules.append(f'Total narration is {words} words; keep 145–175 words, never below 130.')
   if scenes and isinstance(scenes[0],dict) and isinstance(scenes[0].get('narration'),str):
    w0=len(scenes[0]['narration'].split())
    if not 8<=w0<=18:rules.append(f'Scene 1 opening narration has {w0} words; tighten to 8–18 words.')
@@ -232,9 +234,10 @@ Policy and bounded descriptive Insights: '''+json.dumps({'policy':policy(),'insi
  if plan:prompt=storyboard_prompt(lesson,feedback,plan)
  selected_schema=copy.deepcopy(STORY_SCHEMA if plan else SCHEMA)
  if plan:
-  count=plan.get('beat_count',7)
+  count=plan.get('beat_count',5)
   selected_schema['properties']['scenes'].update(minItems=count,maxItems=count)
-  prompt+=f'\nThis lesson needs exactly {count} beats. Verify the 145–165 total spoken words before returning.'
+  target_words='85–115' if count<=5 else '135–155'
+  prompt+=f'\nThis lesson needs exactly {count} beats. Verify {target_words} total spoken words before returning.'
  prompt+='\nFor each action, narration or note must explicitly describe its motion using at least one matching term: '+json.dumps(MECHANISM_WORDS)
  generation_config={'responseMimeType':'application/json','responseJsonSchema':selected_schema,'temperature':0.3}
  # The selected Gemini 3 Flash supports low-latency thinking; do not apply its enum to other models.
@@ -285,8 +288,29 @@ Policy and bounded descriptive Insights: '''+json.dumps({'policy':policy(),'insi
   candidate=None
   try:
    candidate=json.loads(text)
-   # Curated opening copy is already reviewed; do not spend a correction rephrasing it.
-   if plan and plan.get('hook') and isinstance(candidate,dict) and isinstance(candidate.get('scenes'),list) and candidate['scenes'] and isinstance(candidate['scenes'][0],dict):candidate['scenes'][0]['narration']=plan['hook']
+   if plan and isinstance(candidate,dict):
+    ct=candidate.get('cover_title')
+    if isinstance(ct,str) and len(ct)>32:
+     candidate['cover_title']=(ct[:32].rsplit(' ',1)[0] or ct[:32]).rstrip(' .,:;-')
+    story_obj=candidate.get('story')
+    if isinstance(story_obj,dict):
+     if isinstance(story_obj.get('takeaway'),list):
+      story_obj['takeaway']=[re.sub(r'\s+',' ',t.replace('-',' ')).strip() if isinstance(t,str) else t for t in story_obj['takeaway']]
+     op=story_obj.get('opening')
+     if isinstance(op,dict) and isinstance(op.get('outcome'),str) and len(op['outcome'])>40:
+      op['outcome']=(op['outcome'][:40].rsplit(' ',1)[0] or op['outcome'][:40]).rstrip(' .,:;-')
+    scenes_list=candidate.get('scenes')
+    if isinstance(scenes_list,list) and scenes_list:
+     # Curated opening copy is already reviewed; do not spend a correction rephrasing it.
+     if plan.get('hook') and isinstance(scenes_list[0],dict):scenes_list[0]['narration']=plan['hook']
+     for s_idx,sc in enumerate(scenes_list[1:-1],1):
+      if not isinstance(sc,dict) or sc.get('action') not in MECHANISM_WORDS:continue
+      txt=(str(sc.get('narration',''))+' '+str(sc.get('note',''))).lower()
+      if any(w in txt for w in MECHANISM_WORDS[sc['action']]):continue
+      n_nodes=len(sc.get('nodes',[])) if isinstance(sc.get('nodes'),list) else 0
+      pool=['select','replicate','fanout','cache-hit','cache-miss'] if n_nodes==4 else ['route','block','queue','lookup','scan','retry'] if n_nodes==3 else []
+      match=next((a for a in pool if any(w in txt for w in MECHANISM_WORDS[a])),None)
+      if match:sc['action']=match
    result=validate(candidate);validate_story(result)
    if plan and (result['story'].get('version')!=3 or result['story'].get('format')!=plan['format'] or (plan.get('opening_action') and result['scenes'][0]['action']!=plan['opening_action'])):raise ValueError('Generated story must follow the selected storyboard format and opening action')
   except (ValueError,KeyError,TypeError) as error:

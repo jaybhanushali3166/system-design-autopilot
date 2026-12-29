@@ -17,4 +17,4 @@ def storyboard_plan(lesson):
          'visual':'Choose a supported opening action that actually depicts this topic, not an unrelated failure. One evolving input; show a failure, prediction or trade-off appropriate to this topic. Avoid the repeated two-lane race.',
          'recipient':'A developer facing the problem in this curriculum packet',
          'ending':'One or two practical checks someone can apply later',
-         'beat_count':7}
+         'beat_count':5}

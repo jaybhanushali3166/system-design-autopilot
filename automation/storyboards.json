@@ -323,22 +323,122 @@
     },
     "lesson-29": {
       "format": "tradeoff",
-      "opening_action": "route",
-      "hook": "Your card gets charged for Order 902, then the inventory route crashes silently.",
+      "opening_action": "block",
+      "hook": "Your card gets charged for Order 902, then checkout crashes and blocks the inventory update.",
       "example": "Order #902 checkout",
-      "recipient": "A developer coordinating cross-service workflows",
-      "visual": "Trace Order #902 checkout routing across payment, inventory, and shipment. Compare two-phase commit blocking risks against choreography/orchestration saga compensations.",
+      "recipient": "A developer fixing broken checkout flows",
+      "visual": "Order #902 charges the card, then blocks at inventory. Contrast frozen 2PC locks against local Saga commits plus idempotent compensating refunds.",
       "beats": [
-        "Show an order route succeeding at payment but failing downstream",
-        "Expose two-phase commit coordinator lockup during failures",
-        "Break the workflow into local ACID database transactions",
-        "Trigger compensating actions when a subsequent step aborts",
-        "Clarify that compensation is business repair, not ACID rollback",
-        "Track saga progress with an explicit orchestrator state machine",
-        "End with compensating action and idempotency checks"
+        "Show Order #902 charging payment before crashing at inventory",
+        "Expose why two-phase commit locks freeze healthy services",
+        "Break checkout into local commits wired through an event queue",
+        "Trigger an idempotent compensating refund when inventory rejects",
+        "End with a saveable Saga state and idempotency cheat sheet"
       ],
-      "ending": "One compensation repair check and one saga state check",
-      "beat_count": 7
+      "ending": "One compensation idempotency check and one saga state check",
+      "beat_count": 5
+    },
+    "lesson-30": {
+      "format": "tradeoff",
+      "opening_action": "queue",
+      "hook": "A fast worker drains Job 401 from the queue before analytics ever reads that backlog.",
+      "example": "Event #401 fanout",
+      "recipient": "A developer choosing between queues and logs",
+      "visual": "Show Job 401 deleted by one queue worker while analytics misses it, then compare an append-only retained log with independent consumer offsets.",
+      "beats": [
+        "Show one queue worker deleting Job 401 before analytics reads it",
+        "Contrast competing task queues with a retained append-only log",
+        "Track independent consumer offsets across two downstream services",
+        "Replay historical events by resetting one consumer offset safely",
+        "End with retention window and consumer offset checks"
+      ],
+      "ending": "One consumer group check and one log retention check",
+      "beat_count": 5
+    },
+    "lesson-31": {
+      "format": "debug",
+      "opening_action": "block",
+      "hook": "Worker 3 sends Payout 77, then crashes before acking and triggers a duplicate charge.",
+      "example": "Payout #77 delivery",
+      "recipient": "A developer debugging duplicate job side effects",
+      "visual": "Move a worker crash before and after acknowledgement on Payout #77 to expose at-most-once loss versus at-least-once duplicate execution.",
+      "beats": [
+        "Crash a worker after charging Payout 77 before sending its ack",
+        "Contrast pre-work ack data loss with post-work duplicate retries",
+        "Show why exact-once requires idempotent downstream state checks",
+        "Separate broker delivery acks from external side effect commits",
+        "End with ack ordering and duplicate guard checks"
+      ],
+      "ending": "One ack ordering check and one idempotent handler check",
+      "beat_count": 5
+    },
+    "lesson-32": {
+      "format": "debug",
+      "opening_action": "route",
+      "hook": "Why did Cancel Order 18 reach your consumer path before Create Order 18 even arrived?",
+      "example": "Order #18 events",
+      "recipient": "A developer scaling partitioned event consumers",
+      "visual": "Route Create and Cancel for Order #18 across separate partitions out of order, then route both by order key to one partition with scaled consumer groups.",
+      "beats": [
+        "Show Cancel arriving before Create when split across two partitions",
+        "Pin all Order #18 events by partition key to one ordered log",
+        "Scale throughput cleanly across partitions using a consumer group",
+        "Expose hot-partition skew when one customer generates massive traffic",
+        "End with partition key ordering and skew checks"
+      ],
+      "ending": "One partition key check and one hot shard check",
+      "beat_count": 5
+    },
+    "lesson-33": {
+      "format": "debug",
+      "opening_action": "route",
+      "hook": "A user taps Pay twice on slow WiFi, routing duplicate charges straight through your checkout path.",
+      "example": "Pay #504 retry",
+      "recipient": "A developer protecting APIs from double charges",
+      "visual": "Show duplicate Pay #504 requests hitting the charge service, then intercept with an atomic idempotency key lookup returning the saved response.",
+      "beats": [
+        "Route two identical Pay #504 retries that double-charge a buyer",
+        "Attach one client idempotency key to store the claimed outcome",
+        "Intercept the second retry cleanly and return the cached response",
+        "Reject payload mismatches when a key is reused with new totals",
+        "End with atomic claim and key expiration checks"
+      ],
+      "ending": "One idempotency claim check and one key TTL check",
+      "beat_count": 5
+    },
+    "lesson-34": {
+      "format": "tradeoff",
+      "opening_action": "block",
+      "hook": "Postgres commits Order 510, then a broker failure blocks your downstream shipment event forever.",
+      "example": "Outbox #510 sync",
+      "recipient": "A developer avoiding dual-write split brain bugs",
+      "visual": "Show dual-write divergence when DB commits Order #510 and Kafka blocks, then commit state plus an outbox row atomically for CDC relay.",
+      "beats": [
+        "Expose the dual-write bug when Postgres commits but Kafka fails",
+        "Write Order #510 and an outbox row inside one local transaction",
+        "Publish outbox rows reliably via polling relay or CDC stream",
+        "Deduplicate relay retries downstream using the outbox event ID",
+        "End with atomic outbox write and relay lag checks"
+      ],
+      "ending": "One transaction boundary check and one relay lag check",
+      "beat_count": 5
+    },
+    "lesson-35": {
+      "format": "debug",
+      "opening_action": "queue",
+      "hook": "One bad JSON message stalls Worker 1, freezing every healthy task in your queue backlog.",
+      "example": "Poison #99 event",
+      "recipient": "A developer protecting queues from poison pills",
+      "visual": "Trace Poison #99 crashing Worker 1 in an infinite retry loop, then shunt after max attempts to a Dead Letter Queue while healthy jobs drain.",
+      "beats": [
+        "Loop Poison #99 through Worker 1, starving every valid backlog task",
+        "Cap retry attempts with exponential backoff per failing message",
+        "Move exceeded failures cleanly into an isolated Dead Letter Queue",
+        "Fix the schema bug and replay healed events safely via DLQ",
+        "End with max retry cap and DLQ alert checks"
+      ],
+      "ending": "One max retry check and one DLQ replay check",
+      "beat_count": 5
     }
   }
 }

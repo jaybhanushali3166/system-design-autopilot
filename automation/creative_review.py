@@ -24,17 +24,17 @@ def verify_render_layout(check):
     return True
 
 MECHANISM_WORDS={
- 'scan':['scan','row','table','search','check'],
- 'route':['route','rout','send','forward','reach','request','service','proxy','gateway','path','connect','fetch','revalidat'],
- 'block':['crash','failure','fail','interrupt','reject','stop','denied','check','auth','token','limit','allow','block','valid','permission','private','no-store'],
- 'queue':['queue','wait','backlog','worker','work','task','buffer','arriv','drain'],
- 'fanout':['parallel','fan','both','multiple','aggregate','combine','backend','service'],
- 'select':['balanc','healthy','instance','select','choose','chosen','route'],
- 'replicate':['copy','copies','replica','leader','follower','version','write'],
- 'lookup':['lookup','look up','find','index','key','record','row','match','query','placement'],
+ 'scan':['scan','row','table','search','check','loop','read','count'],
+ 'route':['route','rout','send','forward','reach','request','service','proxy','gateway','path','connect','fetch','revalidat','pay','order','step','event','key'],
+ 'block':['crash','failure','fail','interrupt','reject','stop','denied','check','auth','token','limit','allow','block','valid','permission','private','no-store','lock','freeze','dead','abort'],
+ 'queue':['queue','wait','backlog','worker','work','task','buffer','arriv','drain','job','stream','commit','local','event','poison','dlq'],
+ 'fanout':['parallel','fan','both','multiple','aggregate','combine','backend','service','broadcast','consumer','group'],
+ 'select':['balanc','healthy','instance','select','choose','chosen','route','orchestr','state','mode','compar','versus','vs','saga','rollback'],
+ 'replicate':['copy','copies','replica','leader','follower','version','write','cdc','outbox','relay','sync','partition','offset'],
+ 'lookup':['lookup','look up','find','index','key','record','row','match','query','placement','audit','idempoten','replay','repair','compensat'],
  'cache-hit':['cache','cached','hit','memory','reuse'],
  'cache-miss':['cache','miss','database','fetch'],
- 'retry':['retry','retries','again','attempt','backoff']}
+ 'retry':['retry','retries','again','attempt','backoff','compensat','refund','replay','reprocess']}
 
 def color_center(rgb,width,height,color,y1,y2):
     count=total=0

@@ -27,7 +27,7 @@ def synthesize(content,project,voice,settings=None):
  if samples.ndim>1:samples=samples.mean(axis=1)
  duration=len(samples)/rate
  if not len(samples) or max(abs(samples))<.0001:raise ValueError('Continuous narration is empty or silent')
- if not 44.7<=duration<=104.7:raise ValueError('Continuous narration outside 45–105 second budget')
+ if not 23.7<=duration<=104.7:raise ValueError('Continuous narration outside 24–105 second budget')
  if not final.exists():subprocess.run(['ffmpeg','-v','error','-y','-i',str(raw),'-af','loudnorm=I=-16:TP=-1.5:LRA=9','-ar','48000',str(final)],check=True)
  scenes,groups,words,agreement=align_audio(content['scenes'],raw,project,key_hash,duration,profile['alignment_model'])
  metadata={'scenes':scenes,'clips':[{'id':'voice-kokoro','src':f'assets/{final.name}','text':text,'start':0,'duration':round(duration,4)}],

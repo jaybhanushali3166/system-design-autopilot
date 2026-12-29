@@ -50,8 +50,8 @@ class StoryboardTests(unittest.TestCase):
    result=generate({'id':'lesson-12'});self.assertEqual(result['story']['format'],'debug');self.assertEqual(result['scenes'][0]['narration'],storyboard_plan({'id':'lesson-12'})['hook'])
    payload=post.call_args.kwargs['payload'];self.assertEqual(payload['generationConfig']['responseJsonSchema']['properties']['scenes']['minItems'],7)
    self.assertIn('TRUSTED STORYBOARD PLAN',payload['contents'][0]['parts'][0]['text'])
-   self.assertIn('recognizable user/developer consequence',payload['contents'][0]['parts'][0]['text'])
-   self.assertIn('Beat two must explain',payload['contents'][0]['parts'][0]['text'])
+   self.assertIn('failure or paradox',payload['contents'][0]['parts'][0]['text'])
+   self.assertIn('Beat two must expose',payload['contents'][0]['parts'][0]['text'])
    variants=payload['generationConfig']['responseJsonSchema']['properties']['scenes']['items']['anyOf']
    selected=next(v for v in variants if 'select' in v['properties']['action']['enum'])
    self.assertEqual(selected['properties']['nodes']['minItems'],4)
@@ -70,7 +70,9 @@ class StoryboardTests(unittest.TestCase):
  def test_storyboard_fallback_provides_valid_opener_and_beat_count(self):
   plan=storyboard_plan({'id':'lesson-30'})
   self.assertIn(plan['opening_action'],['scan','block','queue','route','lookup'])
-  self.assertEqual(plan['beat_count'],7)
+  self.assertEqual(plan['beat_count'],5)
+  fallback=storyboard_plan({'id':'lesson-40'})
+  self.assertEqual(fallback['beat_count'],5)
  def test_correction_feedback_reports_numeric_tokens_and_opening_word_count(self):
   from automation.content import correction_feedback
   c=candidate()
@@ -89,6 +91,12 @@ class StoryboardTests(unittest.TestCase):
   prompt=storyboard_prompt({'id':'lesson-25'},{'status':'unavailable'},storyboard_plan({'id':'lesson-25'}))
   self.assertIn('required physical terms',prompt)
   self.assertIn('NEVER choose action=retry',prompt)
+  for i in range(29,36):
+   plan=storyboard_plan({'id':f'lesson-{i}'})
+   self.assertEqual(plan['beat_count'],5)
+   self.assertIn(plan['opening_action'],['scan','block','queue','route','lookup'])
+   self.assertTrue(8<=len(plan['hook'].split())<=18)
+   self.assertNotIn('-',plan['ending'])
 
 class MechanismPixelTests(unittest.TestCase):
  def frame(self,x,y):
